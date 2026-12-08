@@ -4,8 +4,7 @@
 
 EgoTrack V1 is an independent, focused implementation with one strict pipeline.
 It intentionally excludes MANO, retargeting, SLAM, Hiera, HDF5, LeRobot, and
-CPU dry-run paths. Required upstream attribution is recorded in `NOTICE` and
-`LICENSE`.
+CPU dry-run paths. Required upstream attribution is recorded in `LICENSE`.
 
 ## Pipeline
 

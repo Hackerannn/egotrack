@@ -1,9 +1,0 @@
-EgoTrack V1 is an independent project that reuses and substantially rewrites
-portions of an MIT-licensed upstream project:
-
-    https://github.com/adityagarg7/ego2dex
-
-Original code copyright (c) 2026 Aditya Garg.
-Modifications and EgoTrack V1 pipeline copyright (c) 2026 Hackerannn.
-
-Third-party models and weights are not bundled and retain their own licenses.
