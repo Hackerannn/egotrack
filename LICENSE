@@ -24,11 +24,11 @@ SOFTWARE.
 ===============================================================================
 THIRD-PARTY MODELS NOTICE
 ===============================================================================
-The MIT license above covers ONLY the original ego2dex source code in this
-repository. ego2dex is a wrapper/pipeline: it orchestrates third-party models
-and libraries that it does NOT redistribute and that carry their OWN licenses,
-several of which are NON-COMMERCIAL, research-only, or copyleft (CC-BY-NC,
-GPL/AGPL, custom research licenses, API-only terms).
+The MIT license above covers only the original upstream portions retained in
+this repository. EgoTrack is a wrapper/pipeline: it orchestrates third-party
+models and libraries that it does NOT redistribute and that carry their OWN
+licenses, several of which are NON-COMMERCIAL, research-only, or copyleft
+(CC-BY-NC, GPL/AGPL, custom research licenses, API-only terms).
 
 You are responsible for reviewing and complying with the license of every
 model/dataset you enable. See docs/licenses.md for the per-component matrix.
@@ -36,6 +36,6 @@ model/dataset you enable. See docs/licenses.md for the per-component matrix.
 CRITICAL: The MANO hand model (https://mano.is.tue.mpg.de) is licensed for
 NON-COMMERCIAL scientific research ONLY and is gated behind registration. Every
 MANO-based hand estimator (HaMeR, WiLoR, Hamba, WildHands, Dyn-HaMR, ...) and
-every MANO-parameterized dataset annotation inherits that restriction. ego2dex
-never vendors MANO weights; you must download MANO_RIGHT.pkl / MANO_LEFT.pkl
-yourself after accepting the MANO license.
+every MANO-parameterized dataset annotation inherits that restriction.
+EgoTrack never vendors MANO weights; you must download MANO_RIGHT.pkl /
+MANO_LEFT.pkl yourself after accepting the MANO license.

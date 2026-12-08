@@ -2,9 +2,10 @@
 
 **Strict real-model Ego video annotation: Qwen ontology, MediaPipe hands, Grounding DINO, SAM2 video tracking, and hand-object contact.**
 
-This repository is a focused refactor of the original ego2dex scaffold. It keeps
-one pipeline and removes the unrelated MANO, retargeting, SLAM, Hiera, HDF5,
-LeRobot, and CPU dry-run paths.
+EgoTrack V1 is an independent, focused implementation with one strict pipeline.
+It intentionally excludes MANO, retargeting, SLAM, Hiera, HDF5, LeRobot, and
+CPU dry-run paths. Required upstream attribution is recorded in `NOTICE` and
+`LICENSE`.
 
 ## Pipeline
 
