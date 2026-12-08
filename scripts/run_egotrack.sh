@@ -24,12 +24,12 @@ done
 
 [[ -n "$INPUT" ]] || usage
 [[ -f "$INPUT" || -d "$INPUT" ]] || { echo "Input not found: $INPUT" >&2; exit 2; }
-[[ -n "${EGO2DEX_MEDIAPIPE_TASK:-}" ]] || {
-  echo "Set EGO2DEX_MEDIAPIPE_TASK to hand_landmarker.task" >&2
+[[ -n "${EGOTRACK_MEDIAPIPE_TASK:-}" ]] || {
+  echo "Set EGOTRACK_MEDIAPIPE_TASK to hand_landmarker.task" >&2
   exit 2
 }
-[[ -n "${EGO2DEX_SAM2_CHECKPOINT:-}" ]] || {
-  echo "Set EGO2DEX_SAM2_CHECKPOINT to the SAM2 checkpoint" >&2
+[[ -n "${EGOTRACK_SAM2_CHECKPOINT:-}" ]] || {
+  echo "Set EGOTRACK_SAM2_CHECKPOINT to the SAM2 checkpoint" >&2
   exit 2
 }
 

@@ -28,8 +28,8 @@ fi
 cat <<'EOF'
 Models are ready.
 
-export EGO2DEX_MEDIAPIPE_TASK="$PWD/models/hand_landmarker.task"
-export EGO2DEX_SAM2_CHECKPOINT="$PWD/models/sam2.1_hiera_tiny.pt"
+export EGOTRACK_MEDIAPIPE_TASK="$PWD/models/hand_landmarker.task"
+export EGOTRACK_SAM2_CHECKPOINT="$PWD/models/sam2.1_hiera_tiny.pt"
 
 Qwen2.5-VL and Grounding DINO weights download through Hugging Face on first use.
 EOF

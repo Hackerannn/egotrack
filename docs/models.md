@@ -20,7 +20,7 @@ Responsibility:
 - detect up to two hands per frame
 - emit 21 2D keypoints and handedness
 
-Set `EGO2DEX_MEDIAPIPE_TASK`.
+Set `EGOTRACK_MEDIAPIPE_TASK`.
 
 ## Grounding DINO
 
@@ -41,7 +41,7 @@ Responsibility:
 - propagate each object mask through the complete clip
 - provide persistent IDs to EgoTrack
 
-Install SAM2 from source and set `EGO2DEX_SAM2_CHECKPOINT`.
+Install SAM2 from source and set `EGOTRACK_SAM2_CHECKPOINT`.
 
 ## Why SAM2 image predictor is not used
 

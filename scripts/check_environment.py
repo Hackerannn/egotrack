@@ -25,7 +25,7 @@ def main() -> None:
             print(f"gpu: {torch.cuda.get_device_name(0)}")
     except Exception:
         pass
-    for env_name in ("EGO2DEX_MEDIAPIPE_TASK", "EGO2DEX_SAM2_CHECKPOINT"):
+    for env_name in ("EGOTRACK_MEDIAPIPE_TASK", "EGOTRACK_SAM2_CHECKPOINT"):
         value = os.environ.get(env_name)
         ok = bool(value and Path(value).is_file())
         print(f"{env_name}: {'OK' if ok else 'MISSING'} ({value})")

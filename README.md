@@ -42,8 +42,8 @@ Prepare dependencies:
 python3.11 -m venv .venv
 source .venv/bin/activate
 bash scripts/setup_models.sh
-export EGO2DEX_MEDIAPIPE_TASK="$PWD/models/hand_landmarker.task"
-export EGO2DEX_SAM2_CHECKPOINT="$PWD/models/sam2.1_hiera_tiny.pt"
+export EGOTRACK_MEDIAPIPE_TASK="$PWD/models/hand_landmarker.task"
+export EGOTRACK_SAM2_CHECKPOINT="$PWD/models/sam2.1_hiera_tiny.pt"
 python scripts/check_environment.py
 ```
 
