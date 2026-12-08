@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "egotrack"
+version = "1.0.0"
+description = "Ego video object tracking and hand-object interaction annotation."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = { text = "MIT" }
+authors = [{ name = "Hackerannn" }]
+dependencies = [
+  "numpy>=1.24",
+  "opencv-python-headless>=4.8",
+  "pillow>=9.5",
+  "pydantic>=2.5",
+  "pyyaml>=6.0",
+  "rich>=13.0",
+  "typer>=0.9",
+]
+
+[project.optional-dependencies]
+models = [
+  "torch>=2.4",
+  "torchvision>=0.19",
+  "transformers>=4.49,<5",
+  "accelerate>=0.30",
+  "qwen-vl-utils>=0.0.8",
+  "mediapipe>=0.10",
+]
+dev = [
+  "pytest>=7.4",
+  "ruff>=0.4",
+]
+
+[project.scripts]
+egotrack = "egotrack.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/Hackerannn/egotrack"
+Issues = "https://github.com/Hackerannn/egotrack/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/egotrack"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra -q"

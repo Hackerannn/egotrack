@@ -1,0 +1,45 @@
+name: egotrack_v1
+device: cuda
+output_dir: outputs/egotrack_v1
+
+io:
+  # Keep all models on the same canonical frames.
+  sample_fps: null
+  stride: 1
+  max_frames: 450
+
+qwen:
+  model_id: Qwen/Qwen2.5-VL-3B-Instruct
+  keyframe_count: 4
+  max_new_tokens: 512
+  device_map: cuda
+  local_files_only: false
+
+mediapipe:
+  model_path: ${EGO2DEX_MEDIAPIPE_TASK}
+  num_hands: 2
+  min_detection_confidence: 0.5
+  min_presence_confidence: 0.5
+  min_tracking_confidence: 0.5
+
+dino:
+  model_id: IDEA-Research/grounding-dino-tiny
+  box_threshold: 0.3
+  text_threshold: 0.25
+
+sam2:
+  checkpoint: ${EGO2DEX_SAM2_CHECKPOINT}
+  config: configs/sam2.1/sam2.1_hiera_t.yaml
+
+fusion:
+  contact_threshold: 0.35
+  fingertip_weight: 0.7
+  proximity_weight: 0.3
+  contact_on_frames: 2
+  contact_off_frames: 3
+
+export:
+  json: true
+  coco: true
+  overlay: true
+  overlay_fps: null
