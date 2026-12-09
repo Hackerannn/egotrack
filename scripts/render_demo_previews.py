@@ -27,15 +27,7 @@ class Demo:
 
 DEFAULT_DEMOS = (
     Demo("cereal_bag_1694", "d1", "cereal-bag-d1"),
-    Demo("plate_0330", "d1", "plate-d1"),
-    Demo("soy_milk_0954", "d1", "soy-milk-d1"),
-    Demo("spoon_5176", "d1", "spoon-d1"),
-    Demo("spoon_5176", "q1", "spoon-q1"),
     Demo("cup_5462", "d2", "cup-d2-mediapipe", show_hands=True, width=800),
-    Demo("cereal_bag_2080", "q1", "cereal-bag-q1"),
-    Demo("soy_milk_3529", "d1", "soy-milk-3529-d1"),
-    Demo("food_container_0608", "d1", "food-container-d1"),
-    Demo("drawer_5103", "d1", "drawer-d1"),
 )
 
 

@@ -29,38 +29,16 @@ instance ambiguity, partially visible objects, and scene-scale masks. See
 
 ## Demo
 
-The previews below are rendered in clean mode: only the video, predicted mask,
-GT mask, target label, and per-frame IoU are shown. Diagnostic DINO boxes, hand
-skeletons, and target-zoom insets are hidden.
+Two representative previews are included:
 
-| Cereal bag, D1 | Plate, D1 |
+| Best mask result, D1 | MediaPipe + mask diagnostic, D2 |
 |---|---|
-| ![Cereal bag D1](docs/assets/demo/cereal-bag-d1.gif) | ![Plate D1](docs/assets/demo/plate-d1.gif) |
+| ![Cereal bag D1](docs/assets/demo/cereal-bag-d1.gif) | ![Cup D2 with MediaPipe](docs/assets/demo/cup-d2-mediapipe.gif) |
 
-| Soy milk, D1 | Qwen failure: spoon becomes drawer |
-|---|---|
-| ![Soy milk D1](docs/assets/demo/soy-milk-d1.gif) | ![Spoon Q1](docs/assets/demo/spoon-q1.gif) |
-
-D1 segments the spoon in the final example, while Q1 selects the drawer class.
-The paired `spoon-d1.gif` and `spoon-q1.gif` show why automatic target selection
-is still the limiting component.
-
-| Cereal bag, Q1 | Soy milk held in hand, D1 |
-|---|---|
-| ![Cereal bag Q1](docs/assets/demo/cereal-bag-q1.gif) | ![Soy milk 3529 D1](docs/assets/demo/soy-milk-3529-d1.gif) |
-
-| Food container, D1 | Drawer limitation, D1 |
-|---|---|
-| ![Food container D1](docs/assets/demo/food-container-d1.gif) | ![Drawer D1](docs/assets/demo/drawer-d1.gif) |
-
-The final row includes scenes with different object scales. The drawer example
-shows a current limitation: a class-generic detector and single-instance SAM2
-mask do not represent a large structural object such as the entire drawer well.
-
-The D2 diagnostic preview keeps MediaPipe's hand skeleton visible together with
-the predicted and GT masks:
-
-![Cup D2 with MediaPipe](docs/assets/demo/cup-d2-mediapipe.gif)
+The first preview shows a clean D1 result (`IoU 0.9568`). The second shows D2
+with MediaPipe hand landmarks and both predicted and GT masks visible. Q1 uses
+the same MediaPipe crop and DINO/SAM2 backend as D2; the only change is that
+Qwen selects the target label from a constrained candidate list.
 
 ## Pipeline
 

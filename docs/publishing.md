@@ -38,7 +38,7 @@ huggingface-cli repo create egotrack-benchmark-v3 \
 Upload the prepared folder:
 
 ```bash
-huggingface-cli upload Hackerannn/egotrack-benchmark-v3 \
+huggingface-cli upload wanjr/egotrack-benchmark-v3 \
   /path/to/egotrack-hf-stage . \
   --repo-type dataset
 ```
