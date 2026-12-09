@@ -191,3 +191,5 @@ Additional reading:
 
 - [Dataset and VISOR frame mapping](docs/dataset.md)
 - [Experiment analysis](docs/experiment-analysis.md)
+- [Hugging Face dataset card template](docs/huggingface_dataset_card.md)
+- [Publishing policy](docs/publishing.md)
