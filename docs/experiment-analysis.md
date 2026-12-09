@@ -62,9 +62,11 @@ instance ID, or contact score. A future D2 should keep full-frame and crop
 candidates separate, evaluate at least two seeds, and rank them by mask-box
 agreement, temporal stability, and cross-crop consensus.
 
-The `cup-d2-mediapipe.gif` README preview retains the MediaPipe skeleton so
-the hand prior and final object mask can be inspected together. Production and
-clean demos hide the skeleton for readability.
+The `soy-milk-d2-two-hands.gif`, `soy-milk-q1-success.gif`, and
+`spoon-q1-failure.gif` README previews document both the successful and failed
+selection paths. The two soy-milk previews focus on the frames where both hands
+are detected and retain the MediaPipe skeletons so the hand prior and final
+object mask can be inspected together.
 
 ## Q1: constrained Qwen selection
 

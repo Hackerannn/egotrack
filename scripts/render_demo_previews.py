@@ -23,11 +23,31 @@ class Demo:
     output_name: str
     show_hands: bool = False
     width: int = 640
+    frame_start: int | None = None
+    frame_end: int | None = None
 
 
 DEFAULT_DEMOS = (
     Demo("cereal_bag_1694", "d1", "cereal-bag-d1"),
-    Demo("cup_5462", "d2", "cup-d2-mediapipe", show_hands=True, width=800),
+    Demo(
+        "soy_milk_0954",
+        "d2",
+        "soy-milk-d2-two-hands",
+        show_hands=True,
+        width=800,
+        frame_start=20,
+        frame_end=34,
+    ),
+    Demo(
+        "soy_milk_0954",
+        "q1",
+        "soy-milk-q1-success",
+        show_hands=True,
+        width=800,
+        frame_start=20,
+        frame_end=34,
+    ),
+    Demo("spoon_5176", "q1", "spoon-q1-failure"),
 )
 
 
@@ -53,7 +73,14 @@ def render_gif(
         frames: list[Image.Image] = []
         step = max(1, round(clip.video_meta.fps / fps))
         for index, frame in enumerate(clip.frames):
-            if index % step:
+            in_focus_window = (
+                demo.frame_start is not None
+                and demo.frame_end is not None
+                and demo.frame_start <= frame.frame_id <= demo.frame_end
+            )
+            if demo.frame_start is not None and not in_focus_window:
+                continue
+            if demo.frame_start is None and index % step:
                 continue
             gt_path = gt_dir / f"{frame.frame_id:06d}.png"
             gt = cv2.imread(str(gt_path), cv2.IMREAD_GRAYSCALE)

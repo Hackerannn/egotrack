@@ -29,16 +29,20 @@ instance ambiguity, partially visible objects, and scene-scale masks. See
 
 ## Demo
 
-Two representative previews are included:
+Four representative previews are included:
 
-| Best mask result, D1 | MediaPipe + mask diagnostic, D2 |
+| D1 success | D2 two-hand + MediaPipe |
 |---|---|
-| ![Cereal bag D1](docs/assets/demo/cereal-bag-d1.gif) | ![Cup D2 with MediaPipe](docs/assets/demo/cup-d2-mediapipe.gif) |
+| ![Cereal bag D1](docs/assets/demo/cereal-bag-d1.gif) | ![Soy milk D2 two hands](docs/assets/demo/soy-milk-d2-two-hands.gif) |
 
-The first preview shows a clean D1 result (`IoU 0.9568`). The second shows D2
-with MediaPipe hand landmarks and both predicted and GT masks visible. Q1 uses
-the same MediaPipe crop and DINO/SAM2 backend as D2; the only change is that
-Qwen selects the target label from a constrained candidate list.
+| Q1 successful constrained selection | Q1 target-selection failure |
+|---|---|
+| ![Soy milk Q1 success](docs/assets/demo/soy-milk-q1-success.gif) | ![Spoon Q1 failure](docs/assets/demo/spoon-q1-failure.gif) |
+
+The D1 and D2 examples show complementary strengths. The Q1 success example
+uses the same MediaPipe crop and DINO/SAM2 backend as D2, but Qwen selects
+`soy milk` from the constrained candidate list. The final example shows Q1
+selecting `drawer` for the spoon clip, which makes the mask evaluation fail.
 
 The complete prepared dataset, all overlays, metrics, run manifests, and final
 report are stored in the private Hugging Face Dataset repository:
