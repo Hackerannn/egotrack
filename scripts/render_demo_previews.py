@@ -28,24 +28,24 @@ class Demo:
 
 
 DEFAULT_DEMOS = (
-    Demo("cereal_bag_1694", "d1", "cereal-bag-d1"),
+    Demo("plate_0330", "d1", "plate-d1"),
     Demo(
         "soy_milk_0954",
         "d2",
         "soy-milk-d2-two-hands",
         show_hands=True,
-        width=800,
+        width=640,
         frame_start=20,
         frame_end=34,
     ),
     Demo(
-        "soy_milk_0954",
+        "cereal_bag_2080",
         "q1",
-        "soy-milk-q1-success",
+        "cereal-bag-q1-success",
         show_hands=True,
-        width=800,
-        frame_start=20,
-        frame_end=34,
+        width=640,
+        frame_start=34,
+        frame_end=54,
     ),
     Demo("spoon_5176", "q1", "spoon-q1-failure"),
 )

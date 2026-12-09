@@ -31,18 +31,20 @@ instance ambiguity, partially visible objects, and scene-scale masks. See
 
 Four representative previews are included:
 
-| D1 success | D2 two-hand + MediaPipe |
-|---|---|
-| ![Cereal bag D1](docs/assets/demo/cereal-bag-d1.gif) | ![Soy milk D2 two hands](docs/assets/demo/soy-milk-d2-two-hands.gif) |
+| D1: plate | D2: two hands + MediaPipe |
+|:---:|:---:|
+| ![Plate D1](docs/assets/demo/plate-d1.gif) | ![Soy milk D2 two hands](docs/assets/demo/soy-milk-d2-two-hands.gif) |
+| Clean full-frame segmentation, IoU 0.8881 | Soy milk, IoU 0.7843 |
 
-| Q1 successful constrained selection | Q1 target-selection failure |
-|---|---|
-| ![Soy milk Q1 success](docs/assets/demo/soy-milk-q1-success.gif) | ![Spoon Q1 failure](docs/assets/demo/spoon-q1-failure.gif) |
+| Q1 success: cereal bag | Q1 failure: spoon selected as drawer |
+|:---:|:---:|
+| ![Cereal bag Q1 success](docs/assets/demo/cereal-bag-q1-success.gif) | ![Spoon Q1 failure](docs/assets/demo/spoon-q1-failure.gif) |
+| Qwen selects a valid cereal candidate; IoU 0.9439 | Wrong target class; IoU 0.0113 |
 
-The D1 and D2 examples show complementary strengths. The Q1 success example
-uses the same MediaPipe crop and DINO/SAM2 backend as D2, but Qwen selects
-`soy milk` from the constrained candidate list. The final example shows Q1
-selecting `drawer` for the spoon clip, which makes the mask evaluation fail.
+The two middle success examples show MediaPipe hands and object masks together.
+The D1 preview is intentionally clean. Q1 uses the same MediaPipe crop and
+DINO/SAM2 backend as D2; the final example demonstrates the remaining target
+selection failure mode.
 
 The complete prepared dataset, all overlays, metrics, run manifests, and final
 report are stored in the private Hugging Face Dataset repository:

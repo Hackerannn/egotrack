@@ -65,11 +65,11 @@ instance ID, or contact score. A future D2 should keep full-frame and crop
 candidates separate, evaluate at least two seeds, and rank them by mask-box
 agreement, temporal stability, and cross-crop consensus.
 
-The `soy-milk-d2-two-hands.gif`, `soy-milk-q1-success.gif`, and
+The `soy-milk-d2-two-hands.gif`, `cereal-bag-q1-success.gif`, and
 `spoon-q1-failure.gif` README previews document both the successful and failed
-selection paths. The two soy-milk previews focus on the frames where both hands
-are detected and retain the MediaPipe skeletons so the hand prior and final
-object mask can be inspected together.
+selection paths. The two success examples retain the MediaPipe skeletons so the
+hand prior and final object mask can be inspected together. They use different
+clips and focus on intervals where both hands are detected.
 
 ## Q1: constrained Qwen selection
 
