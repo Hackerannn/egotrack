@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added a Chinese project README and retained the previous English README as
+  `README.en.md`.
+
 ## 2.1.0
 
 - Finalized the scope on active-object mask segmentation and removed

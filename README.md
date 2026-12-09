@@ -1,97 +1,135 @@
 # EgoTrack Mask
 
-EgoTrack is an egocentric active-object segmentation pipeline built around
-Qwen2.5-VL, optional MediaPipe hand ROIs, Grounding DINO, and SAM2 video
-propagation. The project measures predicted masks against EPIC-KITCHENS VISOR
-ground-truth masks.
+[English](README.en.md) | 简体中文
 
-The final scope intentionally excludes hand-object contact scoring. The
-pipeline answers three questions:
+EgoTrack 是一套面向第一视角操作视频的**主动操作物体分割流水线**。
+项目串联 Qwen2.5-VL、MediaPipe、Grounding DINO 与 SAM2，在
+EPIC-KITCHENS VISOR 的接触关系片段上生成目标物体的视频 mask，并使用真值
+mask 完成定量评测。
 
-1. Can the target active object be identified from video (Qwen/manual)?
-2. Can Grounding DINO localize it on full frames or hand-centered crops?
-3. Can SAM2 propagate an accurate, temporally stable object mask?
+项目实现与实验整理：[Hackerannn](https://github.com/Hackerannn)
 
-## Final benchmark
+> 本项目负责模型编排、目标筛选、视频传播、数据转换、评测和质量分析；
+> Qwen2.5-VL、Grounding DINO、SAM2、MediaPipe 与 VISOR 均使用各自公开资源。
 
-The current 10-clip VISOR benchmark is complete:
+## 项目解决什么问题
 
-| Experiment | Completed | Mean IoU | Median IoU | Exact target match |
+给定一段第一视角操作视频，EgoTrack 依次回答三个问题：
+
+1. 视频中的**主动操作物体**是什么？
+2. 能否在完整画面或手部候选区域中定位该物体？
+3. 能否得到时间稳定、与 VISOR 真值对齐的视频 mask？
+
+项目输出不只是可视化视频，还包括逐帧 mask、COCO 标注、mask 指标、
+运行清单和实验汇总，可用于后续机器人数据生成或视觉感知研究。
+
+本项目不负责手物接触状态预测，也不重新训练视觉语言模型、检测器或
+视频分割模型。
+
+## 核心结果
+
+当前 benchmark 使用 10 个 EPIC-KITCHENS VISOR 片段，每个片段包含
+31 至 60 帧。
+
+| 实验 | 完成度 | Mean IoU | Median IoU | 精确目标匹配 |
 |---|---:|---:|---:|---:|
-| D1 | 10/10 | **0.6411** | **0.8165** | 100% |
+| D1 | 10/10 | **0.6411** | **0.8165** | **100%** |
 | D2 | 10/10 | 0.4925 | 0.6132 | 100% |
 | Q1 | 10/10 | 0.4430 | 0.5697 | 60% |
 
-D1 is the strongest configuration. Hand ROIs and Qwen free-form selection did
-not improve the aggregate result. The main remaining problems are target
-instance ambiguity, partially visible objects, and scene-scale masks. See
-[docs/results.md](docs/results.md) for the per-clip results and error analysis.
+D1 是当前最佳配置。增加手部中心裁剪或让 Qwen 自由选择候选目标，并没有
+改善总体指标。现有主要失败原因是同类实例歧义、物体部分可见以及抽屉等
+场景级目标。
 
-## Demo
+逐片段结果和失败分析见
+[`docs/results.md`](docs/results.md)。
 
-Four representative previews are included:
+## 效果展示
 
-| D1: plate | D2: two hands + MediaPipe |
+### D1：完整画面分割
+
+| 盘子 | 豆奶 |
 |:---:|:---:|
-| ![Plate D1](docs/assets/demo/plate-d1.gif) | ![Soy milk D2 two hands](docs/assets/demo/soy-milk-d2-two-hands.gif) |
-| Clean full-frame segmentation, IoU 0.8881 | Soy milk, IoU 0.7843 |
+| ![盘子 D1](docs/assets/demo/plate-d1.gif) | ![豆奶 D2](docs/assets/demo/soy-milk-d2-two-hands.gif) |
+| 全帧目标分割，IoU 0.8881 | 双手候选约束，IoU 0.7843 |
 
-| Q1 success: cereal bag | Q1 failure: spoon selected as drawer |
+### Q1：目标选择成功与失败
+
+| 成功：麦片袋 | 失败：勺子被识别为抽屉 |
 |:---:|:---:|
-| ![Cereal bag Q1 success](docs/assets/demo/cereal-bag-q1-success.gif) | ![Spoon Q1 failure](docs/assets/demo/spoon-q1-failure.gif) |
-| Qwen selects a valid cereal candidate; IoU 0.9439 | Wrong target class; IoU 0.0113 |
+| ![麦片袋 Q1 成功](docs/assets/demo/cereal-bag-q1-success.gif) | ![勺子 Q1 失败](docs/assets/demo/spoon-q1-failure.gif) |
+| Qwen 选择到有效候选，IoU 0.9439 | 目标类别错误，IoU 0.0113 |
 
-The two middle success examples show MediaPipe hands and object masks together.
-The D1 preview is intentionally clean. Q1 uses the same MediaPipe crop and
-DINO/SAM2 backend as D2; the final example demonstrates the remaining target
-selection failure mode.
+失败案例被保留在项目展示中。当前问题不只是 mask 传播质量，还包括
+“语义类别正确时实例是否选对”以及“候选列表是否选中了真正的主动物体”。
 
-The complete prepared dataset, all overlays, metrics, run manifests, and final
-report are stored in the private Hugging Face Dataset repository:
-
-<https://huggingface.co/datasets/wanjr/egotrack-benchmark-v3>
-
-## Pipeline
+## 技术链路
 
 ```text
-Ego video / image sequence
-  -> VISOR in_contact_object target OR Qwen active-object proposal
-  -> MediaPipe hands for seed ranking and optional hand ROIs
-  -> multi-anchor Grounding DINO candidates
-  -> best-seed bidirectional SAM2 propagation
-  -> JSON / COCO / overlay
-  -> VISOR mask GT evaluation
+第一视角视频 / 图像序列
+  → VISOR in_contact_object 目标，或 Qwen 主动物体提议
+  → MediaPipe 手部关键点、候选排序和可选手部 ROI
+  → Grounding DINO 多锚点候选检测
+  → 最佳种子的双向 SAM2 视频传播
+  → JSON / COCO / Overlay
+  → VISOR 真值 mask 定量评测
 ```
 
-All final D1/D2/Q1 runs use MediaPipe hand landmarks. D1 ranks full-frame
-candidates near the hands but does not create hand-centered crops. D2 and Q1
-also run DINO inside hand crops. Ground-truth masks, action labels, and contact
-relations are never passed to Qwen, DINO, or SAM2.
+推理与评测严格分离：
 
-## Requirements
+- 真值 mask、接触关系和动作标签只在评测阶段使用；
+- Qwen、DINO 和 SAM2 不接触 VISOR 真值；
+- 每帧记录预测 mask、检测框、目标类别和 IoU；
+- 失败运行保留错误信息，不生成伪造结果。
 
-- Python 3.10-3.12
+## 三组实验
+
+| 实验 | 目标来源 | DINO / SAM2 策略 |
+|---|---|---|
+| D1 | VISOR 接触关系目标 | 完整画面检测、手部感知排序、单个最佳种子 |
+| D2 | VISOR 接触关系目标 | 完整画面 + MediaPipe 手部裁剪，最多三个回退种子 |
+| Q1 | Qwen 候选约束选择 | 与 D2 相同的 DINO/SAM2 后端 |
+
+D1 和 D2 使用数据标签作为目标来源，用于衡量 mask 流水线本身的能力。
+Q1 只接收 RGB 关键帧和无序候选列表，其中包含干扰类别；Qwen 不会看到
+正确目标、接触关系、动作描述或真值 mask。
+
+## 工程实现
+
+- 构建 Qwen、MediaPipe、Grounding DINO、SAM2 的模块化推理流水线；
+- 实现手部感知的目标候选排序和手部中心 ROI；
+- 修复 VISOR `853×480` 标注画布缩放问题；
+- 修复 SAM2 非方形视频中的 box prompt 坐标语义；
+- 实现 DINO 目标类别约束、候选回退和失败结果保留；
+- 设计 D1/D2/Q1 三组可复现对照实验；
+- 输出逐帧 JSON、COCO、mask 指标、运行清单和诊断视频；
+- 使用严格验证脚本检查 30 次运行及最终指标是否一致。
+
+## 快速开始
+
+环境要求：
+
+- Python 3.10–3.12
 - NVIDIA CUDA GPU
 - CUDA-compatible PyTorch
-- Qwen2.5-VL, Grounding DINO, MediaPipe, and SAM2 model files
+- Qwen2.5-VL、Grounding DINO、MediaPipe 和 SAM2 模型文件
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
+
+pip install -e '.[models]'
 bash scripts/setup_models.sh
 python scripts/check_environment.py
 ```
 
-## Final VISOR subset
+## VISOR 测试子集
 
-The final experiment uses ten 31-60 frame clips from EPIC-KITCHENS VISOR video
-`P01_107`. Targets are derived from VISOR sparse `in_contact_object` relations,
-not merely from persistent object masks. The clips cover `plate`,
-`food container`, `soy milk`, `cereal box`, `cereal bag`, `drawer`, `spoon`, and
-`cup`. Frames and GT masks are resized consistently to 1280×720.
+最终实验使用 EPIC-KITCHENS VISOR `P01_107` 视频中的 10 个片段。目标来自
+VISOR 稀疏 `in_contact_object` 关系，而不是仅根据画面中存在的物体选择。
+片段覆盖盘子、食品盒、豆奶、麦片盒、麦片袋、抽屉、勺子和杯子。
 
-VISOR is licensed CC BY-NC 4.0. Use it only under its research/non-commercial
-terms and cite the VISOR and EPIC-KITCHENS papers.
+源视频与真值 mask 统一缩放到 `1280×720`。
 
 ```bash
 bash scripts/fetch_visor_p01_107.sh
@@ -103,7 +141,7 @@ python scripts/prepare_visor_subset.py \
   --overwrite
 ```
 
-This creates:
+生成目录：
 
 ```text
 datasets/visor_contact10/
@@ -114,20 +152,9 @@ datasets/visor_contact10/
     └── gt_masks/*.png
 ```
 
-## Experiments
+## 运行实验
 
-| ID | Target source | DINO/SAM2 |
-|---|---|---|
-| D1 | VISOR contact-derived target | full-frame DINO, hand-aware ranking, best single seed |
-| D2 | VISOR contact-derived target | full frame + MediaPipe crop, up to three seed fallbacks |
-| Q1 | Qwen constrained candidate selection | same DINO/SAM2 setup as D2 |
-
-D1 and D2 are the data-label baselines. Q1 sees RGB keyframes and an unordered
-candidate list derived from visible VISOR object labels. The list includes
-distractors; Qwen never receives the expected target, contact relation, action
-description, or GT mask.
-
-Run all 30 final runs and evaluate every successful mask:
+运行并评测全部 30 次 D1/D2/Q1 实验：
 
 ```bash
 python scripts/run_experiments.py \
@@ -136,15 +163,10 @@ python scripts/run_experiments.py \
   --overwrite
 ```
 
-Each run writes `mask_metrics.json`. The aggregate report includes target match
-rate, mask IoU and Dice, mask frame coverage, temporal IoU, runtime, and failure
-reason.
+每次运行都会生成 `mask_metrics.json`。汇总指标包括目标匹配率、mask IoU、
+Dice、mask 帧覆盖率、时间 IoU、运行时间和失败原因。
 
-Mask coverage is reported as a quality metric rather than an abort threshold.
-A run fails only when SAM2 produces no usable target mask; partial tracking is
-still evaluated so that coverage and IoU remain comparable across experiments.
-
-Validate the final local dataset and result artifacts:
+严格验证本地结果：
 
 ```bash
 python scripts/validate_results.py \
@@ -152,27 +174,13 @@ python scripts/validate_results.py \
   --strict
 ```
 
-Regenerate the clean README previews from existing results without rerunning
-the models:
+不重新运行模型，仅根据已有结果重新生成 README 演示：
 
 ```bash
 python scripts/render_demo_previews.py
 ```
 
-## Overlay
-
-The overlay is designed for mask inspection:
-
-- VISOR GT mask: low-opacity green fill, display-only fragment filtering
-- predicted SAM2 mask: 65% fill with a bright 4 px contour
-- yellow Grounding DINO box
-- target label and per-frame IoU
-- target zoom inset and explicit `NO PREDICTION` state
-- MediaPipe hand skeleton in diagnostic renders for all final experiments
-
-The GT contour is drawn after inference and is never used as model input.
-
-## Outputs
+## 输出结构
 
 ```text
 outputs/experiments_v3/
@@ -186,17 +194,50 @@ outputs/experiments_v3/
     ├── mask_metrics.json
     ├── overlay.mp4
     ├── run_manifest.json
-    └── run_failed.json          # only on failure
+    └── run_failed.json          # 仅失败时生成
 ```
 
-The source dataset and outputs are ignored by Git because of size and dataset
-licensing. The tracked
-[docs/results.md](docs/results.md) records the final benchmark and
-`scripts/validate_results.py` verifies that local artifacts still match it.
+覆盖层用于人工检查 mask 质量：
 
-Additional reading:
+- VISOR 真值 mask：低透明度绿色填充，仅用于展示；
+- SAM2 预测 mask：65% 填充和明亮轮廓；
+- Grounding DINO 检测框：黄色；
+- 同时显示目标标签、逐帧 IoU、目标放大区域和 `NO PREDICTION` 状态；
+- MediaPipe 手部骨架仅用于诊断，不参与接触状态评分。
 
-- [Dataset and VISOR frame mapping](docs/dataset.md)
-- [Experiment analysis](docs/experiment-analysis.md)
-- [Hugging Face dataset card template](docs/huggingface_dataset_card.md)
-- [Publishing policy](docs/publishing.md)
+真值轮廓在推理完成后绘制，不会被送入任何模型。
+
+## 当前局限
+
+- 每个片段只关联一个语义类别，类别正确不代表实例正确；
+- 部分可见物体、小物体和大型场景对象仍容易失败；
+- Qwen 的候选选择可能混淆相邻的操作相关物体；
+- 10 个片段适合验证工程链路和形成定量基线，不代表完整 VISOR benchmark；
+- 下一步更值得解决的是实例级目标跟踪和候选关联，而不是继续增加模型数量。
+
+## 数据与许可证
+
+完整处理数据、全部 overlay、指标、运行清单和报告暂存于私有
+Hugging Face Dataset：
+
+`wanjr/egotrack-benchmark-v3`
+
+如需复现可申请访问。原始数据、模型权重和完整 `outputs/` 不提交到 Git。
+
+VISOR 使用 CC BY-NC 4.0 许可证，仅可用于其研究和非商业用途。使用数据时
+需要遵守 VISOR 和 EPIC-KITCHENS 的许可条款并引用对应论文。
+
+## 更多文档
+
+- [数据集与 VISOR 帧映射](docs/dataset.md)
+- [架构说明](docs/architecture.md)
+- [实验结果与失败分析](docs/results.md)
+- [Hugging Face Dataset Card 模板](docs/huggingface_dataset_card.md)
+- [发布策略](docs/publishing.md)
+- [模型说明](docs/models.md)
+- [参考资料](docs/references.md)
+
+## License
+
+项目代码使用 [MIT License](LICENSE)。第三方模型、数据集和机器人资源仍遵循
+各自上游许可证。
