@@ -45,6 +45,11 @@ D1 segments the spoon in the final example, while Q1 selects the drawer class.
 The paired `spoon-d1.gif` and `spoon-q1.gif` show why automatic target selection
 is still the limiting component.
 
+The D2 diagnostic preview keeps MediaPipe's hand skeleton visible together with
+the predicted and GT masks:
+
+![Spoon D2 with MediaPipe](docs/assets/demo/spoon-d2-mediapipe.gif)
+
 ## Pipeline
 
 ```text

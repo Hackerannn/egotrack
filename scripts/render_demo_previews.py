@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 from pathlib import Path
 
 import cv2
@@ -14,12 +15,22 @@ from egotrack.io.frames import load_frame_store
 from egotrack.schema import ClipAnnotation
 from egotrack.viz.overlay import draw_frame
 
+
+@dataclass(frozen=True)
+class Demo:
+    clip_id: str
+    experiment: str
+    output_name: str
+    show_hands: bool = False
+
+
 DEFAULT_DEMOS = (
-    ("cereal_bag_1694", "d1", "cereal-bag-d1"),
-    ("plate_0330", "d1", "plate-d1"),
-    ("soy_milk_0954", "d1", "soy-milk-d1"),
-    ("spoon_5176", "d1", "spoon-d1"),
-    ("spoon_5176", "q1", "spoon-q1"),
+    Demo("cereal_bag_1694", "d1", "cereal-bag-d1"),
+    Demo("plate_0330", "d1", "plate-d1"),
+    Demo("soy_milk_0954", "d1", "soy-milk-d1"),
+    Demo("spoon_5176", "d1", "spoon-d1"),
+    Demo("spoon_5176", "q1", "spoon-q1"),
+    Demo("spoon_5176", "d2", "spoon-d2-mediapipe", show_hands=True),
 )
 
 
@@ -35,9 +46,9 @@ def render_gif(
     clips = {item["id"]: item for item in manifest["clips"]}
     output_root.mkdir(parents=True, exist_ok=True)
     paths: list[Path] = []
-    for clip_id, experiment, output_name in DEFAULT_DEMOS:
-        clip_config = clips[clip_id]
-        run_dir = results_root / clip_id / experiment
+    for demo in DEFAULT_DEMOS:
+        clip_config = clips[demo.clip_id]
+        run_dir = results_root / demo.clip_id / demo.experiment
         clip = ClipAnnotation.load(run_dir / "clip_full.json")
         frame_dir = manifest_path.parent / clip_config["input"]
         gt_dir = manifest_path.parent / clip_config["gt_mask_dir"]
@@ -56,14 +67,14 @@ def render_gif(
                 frame,
                 clip,
                 gt_mask=gt,
-                show_hands=False,
+                show_hands=demo.show_hands,
                 show_dino_boxes=False,
                 show_target_zoom=False,
             )
             height = max(1, round(canvas.shape[0] * width / canvas.shape[1]))
             resized = cv2.resize(canvas, (width, height), interpolation=cv2.INTER_AREA)
             frames.append(Image.fromarray(cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)))
-        path = output_root / f"{output_name}.gif"
+        path = output_root / f"{demo.output_name}.gif"
         frames[0].save(
             path,
             save_all=True,
@@ -73,7 +84,7 @@ def render_gif(
             optimize=True,
         )
         paths.append(path)
-        print(f"{clip_id}/{experiment}: {path} ({path.stat().st_size / 1024**2:.1f} MiB)")
+        print(f"{demo.clip_id}/{demo.experiment}: {path} ({path.stat().st_size / 1024**2:.1f} MiB)")
     return paths
 
 
