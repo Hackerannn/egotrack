@@ -38,6 +38,23 @@ def test_config_loads_real_paths(tmp_path):
     assert config.mediapipe.model_path == mediapipe
 
 
+def test_manual_targets_load(tmp_path):
+    mediapipe = tmp_path / "hand.task"
+    checkpoint = tmp_path / "sam2.pt"
+    mediapipe.write_bytes(b"task")
+    checkpoint.write_bytes(b"checkpoint")
+    path = tmp_path / "config.yaml"
+    path.write_text(
+        _config_text(mediapipe, checkpoint)
+        + "\nmanual_targets:\n"
+        + "  - label: adhesive tape\n"
+        + "    prompt: white adhesive tape roll\n",
+        encoding="utf-8",
+    )
+    config = load_config(path)
+    assert config.manual_targets[0].label == "adhesive tape"
+
+
 def test_cpu_config_is_rejected(tmp_path):
     mediapipe = tmp_path / "hand.task"
     checkpoint = tmp_path / "sam2.pt"

@@ -1,151 +1,193 @@
-# EgoTrack V1
+# EgoTrack Mask
 
-**Strict real-model Ego video annotation: Qwen ontology, MediaPipe hands, Grounding DINO, SAM2 video tracking, and hand-object contact.**
+EgoTrack is an egocentric active-object segmentation pipeline built around
+Qwen2.5-VL, optional MediaPipe hand ROIs, Grounding DINO, and SAM2 video
+propagation. The project measures predicted masks against EPIC-KITCHENS VISOR
+ground-truth masks.
 
-EgoTrack V1 is an independent, focused implementation with one strict pipeline.
-It intentionally excludes MANO, retargeting, SLAM, Hiera, HDF5, LeRobot, and
-CPU dry-run paths. Required upstream attribution is recorded in `LICENSE`.
+The final scope intentionally excludes hand-object contact scoring. The
+pipeline answers three questions:
+
+1. Can the target active object be identified from video (Qwen/manual)?
+2. Can Grounding DINO localize it on full frames or hand-centered crops?
+3. Can SAM2 propagate an accurate, temporally stable object mask?
+
+## Final benchmark
+
+The current 10-clip VISOR benchmark is complete:
+
+| Experiment | Completed | Mean IoU | Median IoU | Exact target match |
+|---|---:|---:|---:|---:|
+| D1 | 10/10 | **0.6411** | **0.8165** | 100% |
+| D2 | 10/10 | 0.4925 | 0.6132 | 100% |
+| Q1 | 10/10 | 0.4430 | 0.5697 | 60% |
+
+D1 is the strongest configuration. Hand ROIs and Qwen free-form selection did
+not improve the aggregate result. The main remaining problems are target
+instance ambiguity, partially visible objects, and scene-scale masks. See
+[docs/results.md](docs/results.md) for the per-clip results and error analysis.
+
+## Demo
+
+The previews below are rendered in clean mode: only the video, predicted mask,
+GT mask, target label, and per-frame IoU are shown. Diagnostic DINO boxes, hand
+skeletons, and target-zoom insets are hidden.
+
+| Cereal bag, D1 | Plate, D1 |
+|---|---|
+| ![Cereal bag D1](docs/assets/demo/cereal-bag-d1.gif) | ![Plate D1](docs/assets/demo/plate-d1.gif) |
+
+| Soy milk, D1 | Qwen failure: spoon becomes drawer |
+|---|---|
+| ![Soy milk D1](docs/assets/demo/soy-milk-d1.gif) | ![Spoon Q1](docs/assets/demo/spoon-q1.gif) |
+
+D1 segments the spoon in the final example, while Q1 selects the drawer class.
+The paired `spoon-d1.gif` and `spoon-q1.gif` show why automatic target selection
+is still the limiting component.
 
 ## Pipeline
 
 ```text
-Ego video
-  -> canonical frames + timestamps
-  -> Qwen2.5-VL keyframe ontology
-  -> MediaPipe hands on every frame
-  -> handedness/identity smoothing
-  -> Grounding DINO on the initial keyframe
-  -> SAM2 video predictor propagation
-  -> per-frame hand-object contact
-  -> JSON/COCO + diagnostics
-  -> overlay.mp4
-  -> benchmark summary
+Ego video / image sequence
+  -> VISOR in_contact_object target OR Qwen active-object proposal
+  -> optional MediaPipe hand ROI
+  -> multi-anchor Grounding DINO candidates
+  -> best-seed bidirectional SAM2 propagation
+  -> JSON / COCO / overlay
+  -> VISOR mask GT evaluation
 ```
 
-There is deliberately no CPU/synthetic execution path. If Qwen, MediaPipe,
-Grounding DINO, or SAM2 cannot load or run, the pipeline fails and writes
-`run_failed.json`.
+D1 never runs MediaPipe. D2 and Q1 run MediaPipe only to generate hand-centered
+DINO crops. Ground-truth masks, action labels, and contact relations are never
+passed to Qwen, DINO, or SAM2.
 
 ## Requirements
 
 - Python 3.10-3.12
 - NVIDIA CUDA GPU
 - CUDA-compatible PyTorch
-- `hand_landmarker.task`
-- SAM2 source installation and checkpoint
-- Hugging Face access for Qwen2.5-VL and Grounding DINO
-
-Prepare dependencies:
+- Qwen2.5-VL, Grounding DINO, MediaPipe, and SAM2 model files
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
 bash scripts/setup_models.sh
-export EGOTRACK_MEDIAPIPE_TASK="$PWD/models/hand_landmarker.task"
-export EGOTRACK_SAM2_CHECKPOINT="$PWD/models/sam2.1_hiera_tiny.pt"
 python scripts/check_environment.py
 ```
 
-If you already manage CUDA PyTorch, install the project only:
+## Final VISOR subset
+
+The final experiment uses ten 31-60 frame clips from EPIC-KITCHENS VISOR video
+`P01_107`. Targets are derived from VISOR sparse `in_contact_object` relations,
+not merely from persistent object masks. The clips cover `plate`,
+`food container`, `soy milk`, `cereal box`, `cereal bag`, `drawer`, `spoon`, and
+`cup`. Frames and GT masks are resized consistently to 1280×720.
+
+VISOR is licensed CC BY-NC 4.0. Use it only under its research/non-commercial
+terms and cite the VISOR and EPIC-KITCHENS papers.
 
 ```bash
-python -m pip install -e ".[models,dev]"
-python -m pip install --no-build-isolation -e /path/to/sam2
+bash scripts/fetch_visor_p01_107.sh
+
+python scripts/prepare_visor_subset.py \
+  --dataset-config configs/visor_p01_107_clips.yaml \
+  --source-dir datasets/visor_source \
+  --output datasets/visor_contact10 \
+  --overwrite
 ```
 
-## Input
-
-Use a continuous 5-15 second Ego video:
+This creates:
 
 ```text
-clip.mp4
+datasets/visor_contact10/
+├── manifest.yaml
+├── provenance.json
+└── clips/<clip_id>/
+    ├── frames/*.jpg
+    └── gt_masks/*.png
 ```
 
-V1 requires all intended objects to be visible in the first frame. This makes
-the initial SAM2 object IDs the global track IDs for the clip.
+## Experiments
 
-The input can also be a directory of ordered images. Qwen, MediaPipe, and SAM2
-all consume the same canonical `FrameStore`; frame IDs remain mapped to source
-timestamps even when `stride` or `sample_fps` is used.
+| ID | Target source | DINO/SAM2 |
+|---|---|---|
+| D1 | VISOR contact-derived target | full-frame DINO, best single seed |
+| D2 | VISOR contact-derived target | full frame + MediaPipe crop, up to three seed fallbacks |
+| Q1 | Qwen constrained candidate selection | same DINO/SAM2 setup as D2 |
 
-## Run
+D1 and D2 are the data-label baselines. Q1 sees RGB keyframes and an unordered
+candidate list derived from visible VISOR object labels. The list includes
+distractors; Qwen never receives the expected target, contact relation, action
+description, or GT mask.
+
+Run all 30 final runs and evaluate every successful mask:
 
 ```bash
-scripts/run_egotrack.sh \
-  --input /data/ego/clip.mp4 \
-  --output outputs/egotrack_v1 \
+python scripts/run_experiments.py \
+  --manifest datasets/visor_contact10/manifest.yaml \
+  --output-root outputs/experiments_v3 \
   --overwrite
 ```
 
-Equivalent CLI:
+Each run writes `mask_metrics.json`. The aggregate report includes target match
+rate, mask IoU and Dice, mask frame coverage, temporal IoU, runtime, and failure
+reason.
+
+Mask coverage is reported as a quality metric rather than an abort threshold.
+A run fails only when SAM2 produces no usable target mask; partial tracking is
+still evaluated so that coverage and IoU remain comparable across experiments.
+
+Validate the final local dataset and result artifacts:
 
 ```bash
-egotrack run \
-  -c configs/egotrack_v1.yaml \
-  -i /data/ego/clip.mp4 \
-  -o outputs/egotrack_v1 \
-  --overwrite
+python scripts/validate_results.py \
+  --root outputs/experiments_v3 \
+  --strict
 ```
 
-Validate the YAML and model paths without running models:
+Regenerate the clean README previews from existing results without rerunning
+the models:
 
 ```bash
-egotrack validate -c configs/egotrack_v1.yaml
+python scripts/render_demo_previews.py
 ```
+
+## Overlay
+
+The overlay is designed for mask inspection:
+
+- VISOR GT mask: low-opacity green fill, display-only fragment filtering
+- predicted SAM2 mask: 65% fill with a bright 4 px contour
+- yellow Grounding DINO box
+- target label and per-frame IoU
+- target zoom inset and explicit `NO PREDICTION` state
+- MediaPipe hand skeleton for D2/Q1 diagnostics
+
+The GT contour is drawn after inference and is never used as model input.
 
 ## Outputs
 
 ```text
-outputs/egotrack_v1/
-├── qwen_annotation.json
-├── qwen_raw_response.json
-├── frames/*.json
-├── clip.json
-├── clip_full.json
-├── egotrack.schema.json
-├── annotations.coco.json
-├── viz/*.jpg
-├── overlay.mp4
-├── run_manifest.json
-└── run_failed.json          # only on failure
+outputs/experiments_v3/
+├── experiment_summary.json
+├── experiment_summary.md
+├── summary_report.md
+└── <clip_id>/<experiment>/
+    ├── clip_full.json
+    ├── frames/*.json
+    ├── annotations.coco.json
+    ├── mask_metrics.json
+    ├── overlay.mp4
+    ├── run_manifest.json
+    └── run_failed.json          # only on failure
 ```
 
-The overlay displays:
+The source dataset and outputs are ignored by Git because of size and dataset
+licensing. The tracked
+[docs/results.md](docs/results.md) records the final benchmark and
+`scripts/validate_results.py` verifies that local artifacts still match it.
 
-- Qwen task
-- object masks and track IDs
-- hand skeletons and stable left/right identities
-- fingertip markers for active hand-object contacts
-- active object and controlling hand
+Additional reading:
 
-## Quality summary
-
-```bash
-python scripts/benchmark_egotrack.py \
-  outputs/run_a outputs/run_b \
-  --output outputs/benchmark
-```
-
-The benchmark reports mask missing rate, track coverage, mask-area stability,
-hand coverage, interaction-frame count, runtime, and peak allocated GPU memory.
-These are engineering metrics, not semantic ground-truth accuracy.
-
-## Data contract
-
-Each clip contains:
-
-- `SemanticContext`: Qwen task, scene, object labels, and grounding prompts
-- `HandPose`: MediaPipe 21-point keypoints and a stable hand track ID
-- `Detection`: Grounding DINO boxes on the initial prompt frame
-- `Mask`: SAM2 video masks with a unique instance ID
-- `Track`: one global object track per SAM2 object ID
-- `HandObjectInteraction`: hand/object contact score and bbox evidence
-- `ActionSegment`: stabilized contact spans
-
-See [architecture.md](docs/architecture.md) and [models.md](docs/models.md).
-
-## Scope
-
-This is a data-generation and benchmark project. It does not produce robot
-joint actions, policy checkpoints, MANO meshes, SLAM trajectories, or real
-robot-control ground truth.
+- [Dataset and VISOR frame mapping](docs/dataset.md)
+- [Experiment analysis](docs/experiment-analysis.md)

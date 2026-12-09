@@ -24,14 +24,11 @@ done
 
 [[ -n "$INPUT" ]] || usage
 [[ -f "$INPUT" || -d "$INPUT" ]] || { echo "Input not found: $INPUT" >&2; exit 2; }
-[[ -n "${EGOTRACK_MEDIAPIPE_TASK:-}" ]] || {
-  echo "Set EGOTRACK_MEDIAPIPE_TASK to hand_landmarker.task" >&2
-  exit 2
-}
-[[ -n "${EGOTRACK_SAM2_CHECKPOINT:-}" ]] || {
-  echo "Set EGOTRACK_SAM2_CHECKPOINT to the SAM2 checkpoint" >&2
-  exit 2
-}
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+export EGOTRACK_QWEN_MODEL="${EGOTRACK_QWEN_MODEL:-$ROOT/models/Qwen2.5-VL-3B-Instruct}"
+export EGOTRACK_DINO_MODEL="${EGOTRACK_DINO_MODEL:-$ROOT/models/grounding-dino-tiny}"
+export EGOTRACK_MEDIAPIPE_TASK="${EGOTRACK_MEDIAPIPE_TASK:-$ROOT/models/hand_landmarker.task}"
+export EGOTRACK_SAM2_CHECKPOINT="${EGOTRACK_SAM2_CHECKPOINT:-$ROOT/models/sam2.1_hiera_tiny.pt}"
 
 ARGS=(run -c "$CONFIG" -i "$INPUT")
 [[ -z "$OUTPUT" ]] || ARGS+=(-o "$OUTPUT")

@@ -10,11 +10,9 @@ from pathlib import Path
 from .config import PipelineConfig
 from .export import write_coco, write_json
 from .io.frames import load_frame_store
-from .schema import ClipAnnotation, FrameAnnotation
+from .schema import ClipAnnotation, FrameAnnotation, ObjectPrompt, SemanticContext
 from .stages import (
     GroundedSAM2VideoStage,
-    HandIdentityStage,
-    HandObjectMergeStage,
     MediaPipeHandsStage,
     QwenOntologyStage,
 )
@@ -75,6 +73,7 @@ class Pipeline:
         output_dir: str | Path | None = None,
         *,
         overwrite: bool = False,
+        gt_mask_dir: str | Path | None = None,
     ) -> ClipAnnotation:
         try:
             import torch
@@ -110,20 +109,32 @@ class Pipeline:
         started = time.perf_counter()
         peak_gb: float | None = None
         try:
-            clip = self._run_stage(QwenOntologyStage(self.config.qwen), clip, context, timings)
-            if clip.semantic is None:
-                raise StageError("Qwen stage did not produce semantic context")
-            clip = self._run_stage(
-                MediaPipeHandsStage(self.config.mediapipe), clip, context, timings
-            )
-            clip = self._run_stage(HandIdentityStage(), clip, context, timings)
+            if self.config.manual_targets:
+                clip.semantic = SemanticContext(
+                    objects=[
+                        ObjectPrompt(label=item.label, prompt=item.prompt)
+                        for item in self.config.manual_targets
+                    ],
+                    qwen_model="manual",
+                )
+                clip.provenance["targets"] = {
+                    "source": "manual",
+                    "labels": [item.label for item in self.config.manual_targets],
+                }
+            else:
+                clip = self._run_stage(QwenOntologyStage(self.config.qwen), clip, context, timings)
+                if clip.semantic is None:
+                    raise StageError("Qwen stage did not produce semantic context")
+            if self.config.dino.use_hand_crops or self.config.dino.rank_seeds_near_hand:
+                clip = self._run_stage(
+                    MediaPipeHandsStage(self.config.mediapipe), clip, context, timings
+                )
             clip = self._run_stage(
                 GroundedSAM2VideoStage(self.config.dino, self.config.sam2, self.config.device),
                 clip,
                 context,
                 timings,
             )
-            clip = self._run_stage(HandObjectMergeStage(self.config.fusion), clip, context, timings)
             overlay_path = None
             if self.config.export.overlay:
                 overlay_path = render_overlay(
@@ -131,6 +142,7 @@ class Pipeline:
                     context.frames,
                     output,
                     fps=self.config.export.overlay_fps,
+                    gt_mask_dir=gt_mask_dir,
                 )
             peak_gb = torch.cuda.max_memory_allocated() / 1024**3
             clip.provenance["runtime"] = {
@@ -158,13 +170,10 @@ class Pipeline:
             manifest = {
                 "status": "passed",
                 "schema_version": clip.schema_version,
-                "task": clip.semantic.task,
-                "scene": clip.semantic.scene,
                 "frames": len(clip.frames),
                 "hands": sum(len(frame.hands) for frame in clip.frames),
                 "objects": len(clip.tracks),
-                "interaction_frames": sum(bool(frame.interactions) for frame in clip.frames),
-                "contact_segments": len(clip.action_segments),
+                "object_labels": [track.label for track in clip.tracks],
                 "provenance": clip.provenance,
             }
             (output / "run_manifest.json").write_text(

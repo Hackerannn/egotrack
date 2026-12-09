@@ -1,12 +1,8 @@
 from .coco import save_coco, to_coco
 from .core import (
-    ActionSegment,
-    ActiveObject,
     ClipAnnotation,
-    ContactState,
     Detection,
     FrameAnnotation,
-    HandObjectInteraction,
     HandPose,
     HandSide,
     Mask,
@@ -18,13 +14,9 @@ from .core import (
 from .rle import decode_mask, encode_mask, mask_area, mask_to_bbox
 
 __all__ = [
-    "ActionSegment",
-    "ActiveObject",
     "ClipAnnotation",
-    "ContactState",
     "Detection",
     "FrameAnnotation",
-    "HandObjectInteraction",
     "HandPose",
     "HandSide",
     "Mask",

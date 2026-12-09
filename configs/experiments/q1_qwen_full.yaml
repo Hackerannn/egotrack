@@ -1,0 +1,40 @@
+name: q1_qwen_full
+device: cuda
+output_dir: outputs/experiments_v3/q1
+
+io:
+  sample_fps: null
+  stride: 1
+  max_frames: 300
+
+qwen:
+  model_id: ${EGOTRACK_QWEN_MODEL}
+  keyframe_count: 6
+  max_objects: 1
+  local_files_only: true
+
+mediapipe:
+  model_path: ${EGOTRACK_MEDIAPIPE_TASK}
+
+dino:
+  model_id: ${EGOTRACK_DINO_MODEL}
+  use_hand_crops: true
+  detect_interval_sec: 0.2
+  redetect_on_mask_loss: true
+  lost_mask_patience: 3
+  seed_candidate_limit: 3
+  preferred_seed_coverage: 0.50
+  max_detections: 1
+
+sam2:
+  checkpoint: ${EGOTRACK_SAM2_CHECKPOINT}
+  config: configs/sam2.1/sam2.1_hiera_t.yaml
+  min_mask_coverage: 0.0
+  max_duplicate_mask_ratio: 0.25
+  mask_close_kernel: 5
+  min_component_ratio: 0.03
+
+export:
+  json: true
+  coco: true
+  overlay: true

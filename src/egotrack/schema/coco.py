@@ -72,7 +72,6 @@ def to_coco(clip: ClipAnnotation, file_name_fmt: str = "{:06d}.jpg") -> dict[str
                     "iscrowd": 0,
                     "score": float(hand.score),
                     "side": hand.side,
-                    "track_id": hand.track_id,
                 }
             )
             ann_id += 1
@@ -95,9 +94,11 @@ def to_coco(clip: ClipAnnotation, file_name_fmt: str = "{:06d}.jpg") -> dict[str
 
     return {
         "info": {
-            "description": "EgoTrack V1",
+            "description": "EgoTrack active-object mask pipeline",
             "version": clip.schema_version,
-            "task": clip.semantic.task if clip.semantic else None,
+            "target_labels": (
+                [item.label for item in clip.semantic.objects] if clip.semantic else []
+            ),
         },
         "images": images,
         "annotations": annotations,

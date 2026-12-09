@@ -26,9 +26,6 @@ def write_json(clip: ClipAnnotation, output_dir: str | Path) -> Path:
         "semantic": json.loads(clip.semantic.model_dump_json()),
         "frame_count": len(clip.frames),
         "tracks": [json.loads(track.model_dump_json()) for track in clip.tracks],
-        "action_segments": [
-            json.loads(segment.model_dump_json()) for segment in clip.action_segments
-        ],
         "provenance": clip.provenance,
     }
     (output / "clip.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

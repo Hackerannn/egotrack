@@ -1,0 +1,49 @@
+source_video: P01_107.MP4
+annotations: P01_107_interpolations.json
+sparse_annotations: P01_107.json
+frame_mapping: frame_mapping.json
+annotation_width: 853
+annotation_height: 480
+max_width: 1280
+
+clips:
+  - id: plate_0330
+    target_label: auto
+    start_frame: 330
+    end_frame: 363
+  - id: food_container_0608
+    target_label: auto
+    start_frame: 608
+    end_frame: 667
+  - id: soy_milk_0954
+    target_label: auto
+    start_frame: 954
+    end_frame: 1013
+  - id: cereal_box_1071
+    target_label: auto
+    start_frame: 1071
+    end_frame: 1101
+  - id: cereal_bag_1694
+    target_label: auto
+    start_frame: 1694
+    end_frame: 1753
+  - id: cereal_bag_2080
+    target_label: auto
+    start_frame: 2080
+    end_frame: 2139
+  - id: soy_milk_3529
+    target_label: auto
+    start_frame: 3529
+    end_frame: 3588
+  - id: drawer_5103
+    target_label: auto
+    start_frame: 5103
+    end_frame: 5149
+  - id: spoon_5176
+    target_label: auto
+    start_frame: 5176
+    end_frame: 5226
+  - id: cup_5462
+    target_label: auto
+    start_frame: 5462
+    end_frame: 5521

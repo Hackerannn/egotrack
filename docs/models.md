@@ -2,49 +2,54 @@
 
 ## Qwen2.5-VL
 
-Default: `Qwen/Qwen2.5-VL-3B-Instruct`
-
 Responsibility:
 
-- understand 3-5 keyframes
-- produce task and scene text
-- produce 1-5 object labels and grounding prompts
+- inspect chronological full-frame keyframes
+- identify the physical active object directly manipulated by a hand
+- choose from an unordered candidate list containing distractors when provided
+- return one `label`, one grounding `prompt`, and optional confidence
 
-Qwen cannot produce coordinates, masks, or track IDs. Invalid JSON or ontology
-validation aborts the run.
+Qwen does not receive action labels, the expected object label, GT masks, or
+contact relations. It does not produce coordinates or masks.
+
+If Qwen returns an object outside the supplied candidate set, the stage performs
+one correction pass that repeats the candidate constraint. A second invalid
+answer remains a failure; GT is never used as a fallback.
 
 ## MediaPipe Hand Landmarker
 
-Responsibility:
+Responsibility in D2/Q1:
 
 - detect up to two hands per frame
-- emit 21 2D keypoints and handedness
+- provide hand boxes used to generate Grounding DINO crops
 
-Set `EGOTRACK_MEDIAPIPE_TASK`.
+MediaPipe is not run by D1 and has no contact-scoring responsibility.
 
 ## Grounding DINO
 
-Default: `IDEA-Research/grounding-dino-tiny`
-
 Responsibility:
 
-- detect objects on the initial frame using Qwen prompts
-- assign a separate provisional ID for every box
+- detect the target object at denser anchor candidates
+- run on the full frame and optionally hand-centered crops
+- produce box prompts for SAM2
 
-Same-class instances receive different IDs.
+Grounding DINO receives the selected category label rather than Qwen's full
+action phrase. Unmatched detections are discarded, and oversized boxes are
+rejected before seed ranking.
 
 ## SAM2 video predictor
 
 Responsibility:
 
-- accept initial-frame box prompts
-- propagate each object mask through the complete clip
-- provide persistent IDs to EgoTrack
+- accept ranked box-prompt candidates
+- propagate from the best seed both forward and backward
+- provide the predicted object mask evaluated against VISOR GT
 
-Install SAM2 from source and set `EGOTRACK_SAM2_CHECKPOINT`.
+The video predictor uses normalized box prompts and
+`normalize_coords=False`. This is required because video frames are internally
+resized to a square canvas before segmentation.
 
-## Why SAM2 image predictor is not used
+## Evaluation
 
-The image predictor segments frames independently. EgoTrack V1 uses temporal
-memory through `propagate_in_video`, so a per-frame image predictor would lose
-the core video-tracking behavior.
+VISOR object masks are the only semantic mask ground truth. No target label or
+mask GT is fed to Qwen, MediaPipe, DINO, or SAM2.

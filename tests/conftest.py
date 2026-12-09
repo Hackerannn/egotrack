@@ -17,8 +17,6 @@ from egotrack.schema import (
 @pytest.fixture
 def semantic() -> SemanticContext:
     return SemanticContext(
-        task="pick up the cup",
-        scene="a workbench",
         objects=[ObjectPrompt(label="cup", prompt="a cup")],
         qwen_model="test-qwen",
     )
@@ -30,7 +28,7 @@ def hand() -> HandPose:
     points[:, 0] = np.linspace(40, 60, 21)
     points[:, 1] = np.linspace(40, 60, 21)
     points[:, 2] = 1.0
-    return HandPose(side="right", track_id="hand_right_01", keypoints_2d=points)
+    return HandPose(side="right", keypoints_2d=points)
 
 
 @pytest.fixture

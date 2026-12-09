@@ -12,18 +12,13 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from ..topology import NUM_HAND_KEYPOINTS, HandConvention
 
-SCHEMA_VERSION = "egotrack_v1"
+SCHEMA_VERSION = "egotrack_mask_v1"
 
 
 class HandSide(str, Enum):
     LEFT = "left"
     RIGHT = "right"
     UNKNOWN = "unknown"
-
-
-class ContactState(str, Enum):
-    NO_CONTACT = "no_contact"
-    CONTACT = "contact"
 
 
 def _to_builtin(value: Any) -> Any:
@@ -50,6 +45,7 @@ class EgoTrackModel(BaseModel):
 class ObjectPrompt(EgoTrackModel):
     label: str
     prompt: str
+    confidence: float | None = Field(default=None, ge=0, le=1)
 
     @field_validator("label", "prompt")
     @classmethod
@@ -61,14 +57,11 @@ class ObjectPrompt(EgoTrackModel):
 
 
 class SemanticContext(EgoTrackModel):
-    task: str
-    scene: str
     objects: list[ObjectPrompt]
-    action_hints: list[str] = Field(default_factory=list)
     qwen_model: str
     raw_response_path: str | None = None
 
-    @field_validator("task", "scene", "qwen_model")
+    @field_validator("qwen_model")
     @classmethod
     def _non_empty_text(cls, value: str) -> str:
         value = value.strip()
@@ -90,7 +83,6 @@ class SemanticContext(EgoTrackModel):
 
 class HandPose(EgoTrackModel):
     side: HandSide = HandSide.UNKNOWN
-    track_id: str | None = None
     keypoints_2d: list[list[float]]
     score: float = 1.0
     keypoint_convention: HandConvention = HandConvention.MEDIAPIPE
@@ -164,44 +156,12 @@ class Mask(EgoTrackModel):
         )
 
 
-class HandObjectInteraction(EgoTrackModel):
-    hand_side: HandSide
-    hand_track_id: str
-    object_instance_id: int
-    object_label: str
-    contact_state: ContactState
-    contact_score: float
-    hand_bbox: list[float] | None = None
-    object_bbox: list[float] | None = None
-
-
-class ActiveObject(EgoTrackModel):
-    object_id: int
-    label: str
-    bbox: list[float]
-    hand_track_id: str
-    contact_score: float
-
-
-class ActionSegment(EgoTrackModel):
-    start_sec: float
-    end_sec: float
-    start_frame: int
-    end_frame: int
-    fps: float
-    verb: str
-    noun: str
-    text: str
-
-
 class FrameAnnotation(EgoTrackModel):
     frame_id: int
     timestamp: float
     hands: list[HandPose] = Field(default_factory=list)
     detections: list[Detection] = Field(default_factory=list)
     masks: list[Mask] = Field(default_factory=list)
-    interactions: list[HandObjectInteraction] = Field(default_factory=list)
-    active_objects: list[ActiveObject] = Field(default_factory=list)
 
 
 class VideoMeta(EgoTrackModel):
@@ -236,7 +196,6 @@ class ClipAnnotation(EgoTrackModel):
     semantic: SemanticContext | None = None
     frames: list[FrameAnnotation]
     tracks: list[Track] = Field(default_factory=list)
-    action_segments: list[ActionSegment] = Field(default_factory=list)
     provenance: dict[str, Any] = Field(default_factory=dict)
 
     @model_validator(mode="after")

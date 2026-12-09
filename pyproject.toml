@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "egotrack"
-version = "1.0.0"
-description = "Ego video object tracking and hand-object interaction annotation."
+version = "2.1.0"
+description = "VISOR-evaluated active-object detection and SAM2 video segmentation."
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
 license = { text = "MIT" }

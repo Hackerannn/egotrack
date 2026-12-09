@@ -26,6 +26,8 @@ class IOConfig(BaseModel):
 class QwenConfig(BaseModel):
     model_id: str
     keyframe_count: int = 4
+    max_objects: int = Field(default=3, ge=1, le=5)
+    candidate_labels: list[str] = Field(default_factory=list)
     max_new_tokens: int = 512
     device_map: str = "cuda"
     local_files_only: bool = False
@@ -57,19 +59,41 @@ class DinoConfig(BaseModel):
     model_id: str = "IDEA-Research/grounding-dino-tiny"
     box_threshold: float = 0.3
     text_threshold: float = 0.25
+    use_hand_crops: bool = True
+    rank_seeds_near_hand: bool = True
+    detect_interval_sec: float | None = Field(default=None, gt=0)
+    redetect_on_mask_loss: bool = False
+    lost_mask_patience: int = Field(default=3, ge=1)
+    seed_candidate_limit: int = Field(default=1, ge=1, le=5)
+    preferred_seed_coverage: float = Field(default=0.50, gt=0, le=1)
+    hand_crop_margin: float = Field(default=0.75, ge=0, le=3)
+    hand_crop_min_size: int = Field(default=320, ge=64)
+    min_box_area_ratio: float = Field(default=0.00005, gt=0, le=1)
+    max_box_area_ratio: float = Field(default=0.35, gt=0, le=1)
+    max_detections: int = Field(default=5, ge=1)
+    nms_iou_threshold: float = Field(default=0.90, gt=0, le=1)
 
 
 class SAM2Config(BaseModel):
     checkpoint: Path
     config: str = "configs/sam2.1/sam2.1_hiera_t.yaml"
+    min_mask_coverage: float = Field(default=0.0, ge=0, le=1)
+    max_duplicate_mask_ratio: float = Field(default=0.25, gt=0, le=1)
+    mask_close_kernel: int = Field(default=5, ge=1, le=31)
+    min_component_ratio: float = Field(default=0.03, ge=0, le=1)
 
 
-class FusionConfig(BaseModel):
-    contact_threshold: float = 0.35
-    fingertip_weight: float = 0.7
-    proximity_weight: float = 0.3
-    contact_on_frames: int = 2
-    contact_off_frames: int = 3
+class TargetConfig(BaseModel):
+    label: str
+    prompt: str
+
+    @field_validator("label", "prompt")
+    @classmethod
+    def _non_empty(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("target label and prompt must not be empty")
+        return value
 
 
 class ExportConfig(BaseModel):
@@ -87,10 +111,10 @@ class PipelineConfig(BaseModel):
     output_dir: Path = Path("outputs/egotrack_v1")
     io: IOConfig = Field(default_factory=IOConfig)
     qwen: QwenConfig
+    manual_targets: list[TargetConfig] = Field(default_factory=list)
     mediapipe: MediaPipeConfig
     dino: DinoConfig = Field(default_factory=DinoConfig)
     sam2: SAM2Config
-    fusion: FusionConfig = Field(default_factory=FusionConfig)
     export: ExportConfig = Field(default_factory=ExportConfig)
 
     @field_validator("device")
@@ -109,6 +133,8 @@ class PipelineConfig(BaseModel):
             raise ValueError(f"MediaPipe model does not exist: {self.mediapipe.model_path}")
         if not self.sam2.checkpoint.is_file():
             raise ValueError(f"SAM2 checkpoint does not exist: {self.sam2.checkpoint}")
+        if len(self.manual_targets) > 5:
+            raise ValueError("manual_targets supports at most 5 objects")
         return self
 
 
