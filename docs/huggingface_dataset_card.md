@@ -2,10 +2,11 @@
 pretty_name: EgoTrack VISOR Benchmark v3
 license: other
 task_categories:
-  - video-object-segmentation
+  - image-segmentation
 tags:
   - egocentric-vision
   - hand-object-interaction
+  - video-object-segmentation
   - visor
   - epic-kitchens
   - sam2

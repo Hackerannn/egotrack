@@ -40,6 +40,11 @@ with MediaPipe hand landmarks and both predicted and GT masks visible. Q1 uses
 the same MediaPipe crop and DINO/SAM2 backend as D2; the only change is that
 Qwen selects the target label from a constrained candidate list.
 
+The complete prepared dataset, all overlays, metrics, run manifests, and final
+report are stored in the private Hugging Face Dataset repository:
+
+<https://huggingface.co/datasets/wanjr/egotrack-benchmark-v3>
+
 ## Pipeline
 
 ```text
