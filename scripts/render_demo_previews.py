@@ -22,6 +22,7 @@ class Demo:
     experiment: str
     output_name: str
     show_hands: bool = False
+    width: int = 640
 
 
 DEFAULT_DEMOS = (
@@ -30,7 +31,11 @@ DEFAULT_DEMOS = (
     Demo("soy_milk_0954", "d1", "soy-milk-d1"),
     Demo("spoon_5176", "d1", "spoon-d1"),
     Demo("spoon_5176", "q1", "spoon-q1"),
-    Demo("spoon_5176", "d2", "spoon-d2-mediapipe", show_hands=True),
+    Demo("cup_5462", "d2", "cup-d2-mediapipe", show_hands=True, width=800),
+    Demo("cereal_bag_2080", "q1", "cereal-bag-q1"),
+    Demo("soy_milk_3529", "d1", "soy-milk-3529-d1"),
+    Demo("food_container_0608", "d1", "food-container-d1"),
+    Demo("drawer_5103", "d1", "drawer-d1"),
 )
 
 
@@ -71,8 +76,13 @@ def render_gif(
                 show_dino_boxes=False,
                 show_target_zoom=False,
             )
-            height = max(1, round(canvas.shape[0] * width / canvas.shape[1]))
-            resized = cv2.resize(canvas, (width, height), interpolation=cv2.INTER_AREA)
+            output_width = demo.width
+            height = max(1, round(canvas.shape[0] * output_width / canvas.shape[1]))
+            resized = cv2.resize(
+                canvas,
+                (output_width, height),
+                interpolation=cv2.INTER_AREA,
+            )
             frames.append(Image.fromarray(cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)))
         path = output_root / f"{demo.output_name}.gif"
         frames[0].save(
@@ -102,7 +112,7 @@ def main() -> None:
     )
     parser.add_argument("--output-root", type=Path, default=Path("docs/assets/demo"))
     parser.add_argument("--width", type=int, default=640)
-    parser.add_argument("--fps", type=int, default=10)
+    parser.add_argument("--fps", type=int, default=12)
     args = parser.parse_args()
     render_gif(
         args.manifest.resolve(),

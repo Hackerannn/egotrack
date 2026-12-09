@@ -45,10 +45,22 @@ D1 segments the spoon in the final example, while Q1 selects the drawer class.
 The paired `spoon-d1.gif` and `spoon-q1.gif` show why automatic target selection
 is still the limiting component.
 
+| Cereal bag, Q1 | Soy milk held in hand, D1 |
+|---|---|
+| ![Cereal bag Q1](docs/assets/demo/cereal-bag-q1.gif) | ![Soy milk 3529 D1](docs/assets/demo/soy-milk-3529-d1.gif) |
+
+| Food container, D1 | Drawer limitation, D1 |
+|---|---|
+| ![Food container D1](docs/assets/demo/food-container-d1.gif) | ![Drawer D1](docs/assets/demo/drawer-d1.gif) |
+
+The final row includes scenes with different object scales. The drawer example
+shows a current limitation: a class-generic detector and single-instance SAM2
+mask do not represent a large structural object such as the entire drawer well.
+
 The D2 diagnostic preview keeps MediaPipe's hand skeleton visible together with
 the predicted and GT masks:
 
-![Spoon D2 with MediaPipe](docs/assets/demo/spoon-d2-mediapipe.gif)
+![Cup D2 with MediaPipe](docs/assets/demo/cup-d2-mediapipe.gif)
 
 ## Pipeline
 

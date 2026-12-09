@@ -75,10 +75,10 @@ def draw_frame(
             for start, end in HAND_EDGES:
                 p1 = tuple(np.round(keypoints[start, :2]).astype(int))
                 p2 = tuple(np.round(keypoints[end, :2]).astype(int))
-                cv2.line(canvas, p1, p2, colour, 2)
+                cv2.line(canvas, p1, p2, colour, 4)
             for x, y, confidence in keypoints:
                 if confidence > 0:
-                    cv2.circle(canvas, (int(round(x)), int(round(y))), 3, colour, -1)
+                    cv2.circle(canvas, (int(round(x)), int(round(y))), 4, colour, -1)
     gt = np.zeros(image.shape[:2], dtype=bool)
     iou_text = "GT: unavailable"
     if gt_mask is not None:

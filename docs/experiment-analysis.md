@@ -62,7 +62,7 @@ instance ID, or contact score. A future D2 should keep full-frame and crop
 candidates separate, evaluate at least two seeds, and rank them by mask-box
 agreement, temporal stability, and cross-crop consensus.
 
-The `spoon-d2-mediapipe.gif` README preview retains the MediaPipe skeleton so
+The `cup-d2-mediapipe.gif` README preview retains the MediaPipe skeleton so
 the hand prior and final object mask can be inspected together. Production and
 clean demos hide the skeleton for readability.
 
