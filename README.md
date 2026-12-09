@@ -54,16 +54,17 @@ report are stored in the private Hugging Face Dataset repository:
 ```text
 Ego video / image sequence
   -> VISOR in_contact_object target OR Qwen active-object proposal
-  -> optional MediaPipe hand ROI
+  -> MediaPipe hands for seed ranking and optional hand ROIs
   -> multi-anchor Grounding DINO candidates
   -> best-seed bidirectional SAM2 propagation
   -> JSON / COCO / overlay
   -> VISOR mask GT evaluation
 ```
 
-D1 never runs MediaPipe. D2 and Q1 run MediaPipe only to generate hand-centered
-DINO crops. Ground-truth masks, action labels, and contact relations are never
-passed to Qwen, DINO, or SAM2.
+All final D1/D2/Q1 runs use MediaPipe hand landmarks. D1 ranks full-frame
+candidates near the hands but does not create hand-centered crops. D2 and Q1
+also run DINO inside hand crops. Ground-truth masks, action labels, and contact
+relations are never passed to Qwen, DINO, or SAM2.
 
 ## Requirements
 
@@ -115,7 +116,7 @@ datasets/visor_contact10/
 
 | ID | Target source | DINO/SAM2 |
 |---|---|---|
-| D1 | VISOR contact-derived target | full-frame DINO, best single seed |
+| D1 | VISOR contact-derived target | full-frame DINO, hand-aware ranking, best single seed |
 | D2 | VISOR contact-derived target | full frame + MediaPipe crop, up to three seed fallbacks |
 | Q1 | Qwen constrained candidate selection | same DINO/SAM2 setup as D2 |
 
@@ -165,7 +166,7 @@ The overlay is designed for mask inspection:
 - yellow Grounding DINO box
 - target label and per-frame IoU
 - target zoom inset and explicit `NO PREDICTION` state
-- MediaPipe hand skeleton for D2/Q1 diagnostics
+- MediaPipe hand skeleton in diagnostic renders for all final experiments
 
 The GT contour is drawn after inference and is never used as model input.
 

@@ -23,7 +23,9 @@ Responsibility in D2/Q1:
 - detect up to two hands per frame
 - provide hand boxes used to generate Grounding DINO crops
 
-MediaPipe is not run by D1 and has no contact-scoring responsibility.
+All final experiments run MediaPipe for hand-aware seed ranking. D1 does not
+create hand crops; D2/Q1 use the landmarks both for ranking and hand-centered
+DINO crops. MediaPipe has no contact-scoring responsibility.
 
 ## Grounding DINO
 

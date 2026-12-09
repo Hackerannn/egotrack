@@ -4,7 +4,8 @@
 
 D1 uses the VISOR-derived target label as a short Grounding DINO text prompt.
 DINO runs periodically on full frames, and SAM2 propagates from the selected
-box. It does not use MediaPipe or Qwen.
+box. It does not use Qwen or hand-centered crops, but it does use MediaPipe
+landmarks to rank candidate seeds near the hands.
 
 Final result:
 
@@ -15,7 +16,9 @@ Target match:   10/10
 ```
 
 D1 is the main method because the target category is known and the full frame
-preserves the object's complete spatial context.
+preserves the object's complete spatial context. D2 differs by adding crop
+detections and additional seed candidates, not by being the first experiment to
+run MediaPipe.
 
 ## D2: MediaPipe hand crops
 

@@ -19,6 +19,7 @@ mediapipe:
 dino:
   model_id: ${EGOTRACK_DINO_MODEL}
   use_hand_crops: false
+  rank_seeds_near_hand: true
   detect_interval_sec: 0.2
   redetect_on_mask_loss: false
   lost_mask_patience: 3

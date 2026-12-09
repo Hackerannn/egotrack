@@ -5,7 +5,7 @@
 ```text
 1. Frame ingestion
 2. Manual target assignment OR Qwen active-object proposal
-3. Optional MediaPipe hand ROI (D2/Q1 only)
+3. MediaPipe hands for seed ranking; optional hand ROIs in D2/Q1
 4. Multi-anchor Grounding DINO candidates
 5. Best-seed bidirectional SAM2 propagation
 6. JSON / COCO / overlay export
@@ -55,11 +55,13 @@ therefore sends a normalized `xyxy` box with `normalize_coords=False`; passing
 normalized coordinates with `normalize_coords=True` applies normalization twice
 and produces masks far away from the prompt.
 
-## Hand ROIs
+## MediaPipe and hand ROIs
 
-MediaPipe runs only when `dino.use_hand_crops=true`. It provides hand boxes for
-additional DINO crops; it does not produce contact labels or contact scores.
-D1 skips MediaPipe entirely.
+The pipeline runs MediaPipe when `dino.use_hand_crops=true` or
+`dino.rank_seeds_near_hand=true`. All final experiments explicitly enable
+hand-aware seed ranking. D1 uses the resulting landmarks only to rank
+full-frame DINO candidates. D2/Q1 additionally generate hand-centered DINO
+crops. MediaPipe does not produce contact labels or contact scores.
 
 ## Evaluation
 
